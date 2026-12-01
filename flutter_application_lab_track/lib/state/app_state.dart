@@ -262,6 +262,65 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  OrderModel? updateOrderStage({
+    required String orderId,
+    required String newStage,
+    required double newProgress,
+    required String newStatus,
+    required String observation,
+    required String user,
+    String role = 'Odontólogo',
+  }) {
+    final index = orders.indexWhere((order) => order.id == orderId);
+
+    if (index == -1) {
+      return null;
+    }
+
+    final oldOrder = orders[index];
+    final now = DateTime.now();
+
+    final newHistoryItem = OrderHistoryModel(
+      date: now,
+      user: user,
+      role: role,
+      action: 'Cambio de etapa',
+      from: oldOrder.stage,
+      to: newStage,
+      note: observation.trim().isEmpty
+          ? 'Se actualizó la etapa de la orden.'
+          : observation.trim(),
+    );
+
+    final updatedOrder = OrderModel(
+      id: oldOrder.id,
+      patientId: oldOrder.patientId,
+      doctorId: oldOrder.doctorId,
+      clinicId: oldOrder.clinicId,
+      type: oldOrder.type,
+      description: oldOrder.description,
+      status: newStatus,
+      stage: newStage,
+      progress: newProgress,
+      createdAt: oldOrder.createdAt,
+      delivery: oldOrder.delivery,
+      incomplete: oldOrder.incomplete,
+      observations: observation.trim().isEmpty
+          ? oldOrder.observations
+          : observation.trim(),
+      history: [
+        ...oldOrder.history,
+        newHistoryItem,
+      ],
+    );
+
+    orders[index] = updatedOrder;
+
+    notifyListeners();
+
+    return updatedOrder;
+  }
+
   void addClinicDoctorLink(ClinicDoctorLinkModel link) {
     final exists = clinicDoctorLinks.any(
       (item) =>

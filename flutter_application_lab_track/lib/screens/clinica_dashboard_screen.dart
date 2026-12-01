@@ -25,10 +25,12 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
   final TextEditingController searchController = TextEditingController();
 
   String selectedOrderFilter = 'Todas';
+  String? selectedTrackingOrderId;
 
   @override
   void initState() {
     super.initState();
+
     searchController.addListener(() {
       setState(() {});
     });
@@ -61,6 +63,18 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
               user.role == UserRole.odontologo &&
               doctorIds.contains(user.id),
         )
+        .toList();
+  }
+
+  List<ClinicDoctorLinkModel> get clinicLinks {
+    return widget.appState.clinicDoctorLinks
+        .where((link) => link.clinicId == widget.user.id)
+        .toList();
+  }
+
+  List<ClinicDoctorLinkModel> get pendingLinks {
+    return clinicLinks
+        .where((link) => link.status == 'Pendiente')
         .toList();
   }
 
@@ -153,6 +167,16 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
     for (final user in widget.appState.demoUsers) {
       if (user.id == doctorId) {
         return user;
+      }
+    }
+
+    return null;
+  }
+
+  ClinicDoctorLinkModel? findLink(String linkId) {
+    for (final link in widget.appState.clinicDoctorLinks) {
+      if (link.id == linkId) {
+        return link;
       }
     }
 
@@ -797,18 +821,15 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
           title: 'Vinculaciones',
           icon: Icons.link_outlined,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _linkInfo(
-                Icons.check_circle_outline,
-                'Vinculaciones activas',
-                '${clinicDoctors.length} odontólogo(s) vinculado(s).',
-              ),
-              const SizedBox(height: 12),
-              _linkInfo(
-                Icons.pending_outlined,
-                'Solicitudes pendientes',
-                'Existe una solicitud pendiente de vinculación.',
-              ),
+              if (clinicLinks.isEmpty)
+                _emptyState(
+                  Icons.link_off_outlined,
+                  'No hay vinculaciones registradas.',
+                )
+              else
+                ...clinicLinks.map(_linkCard),
             ],
           ),
         ),
@@ -818,7 +839,7 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
           icon: Icons.info_outline,
           child: Text(
             'Desde este módulo la clínica puede revisar las relaciones '
-            'con los odontólogos y consultar las órdenes asociadas.',
+            'con los odontólogos y gestionar las solicitudes de vinculación.',
             style: TextStyle(
               color: Colors.grey.shade700,
               height: 1.5,
@@ -829,47 +850,173 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
     );
   }
 
-  Widget _linkInfo(
-    IconData icon,
-    String title,
-    String description,
-  ) {
+  Widget _linkCard(ClinicDoctorLinkModel link) {
+    final doctor = findDoctor(link.doctorId);
+
     return Container(
-      padding: const EdgeInsets.all(17),
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: Colors.grey.withValues(alpha: 0.12),
+        ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: AppColors.blue,
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.blue.withValues(alpha: 0.1),
+                child: const Icon(
+                  Icons.medical_services_outlined,
+                  color: AppColors.blue,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      doctor?.name ?? 'Odontólogo',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF172033),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      doctor?.email ?? 'Correo no disponible',
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _linkStatusChip(link.status),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+          Text(
+            'Solicitud creada: ${formatDate(link.createdAt)}',
+            style: TextStyle(
+              color: Colors.grey.shade600,
+              fontSize: 12,
+            ),
+          ),
+          if (link.status == 'Pendiente') ...[
+            const SizedBox(height: 15),
+            Row(
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF172033),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      widget.appState.updateClinicDoctorLinkStatus(
+                        link.id,
+                        'Rechazada',
+                      );
+
+                      setState(() {});
+
+                      _showMessage(
+                        'Solicitud rechazada.',
+                      );
+                    },
+                    icon: const Icon(Icons.close),
+                    label: const Text('Rechazar'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red.shade700,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      widget.appState.updateClinicDoctorLinkStatus(
+                        link.id,
+                        'Activo',
+                      );
+
+                      setState(() {});
+
+                      _showMessage(
+                        'Solicitud aceptada correctamente.',
+                      );
+                    },
+                    icon: const Icon(Icons.check),
+                    label: const Text('Aceptar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.blue,
+                      foregroundColor: Colors.white,
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
+          ],
         ],
+      ),
+    );
+  }
+
+  Widget _linkStatusChip(String status) {
+    Color background;
+    Color foreground;
+
+    switch (status) {
+      case 'Activo':
+        background = Colors.green.withValues(alpha: 0.1);
+        foreground = Colors.green.shade700;
+        break;
+      case 'Pendiente':
+        background = Colors.orange.withValues(alpha: 0.12);
+        foreground = Colors.orange.shade800;
+        break;
+      case 'Rechazada':
+        background = Colors.red.withValues(alpha: 0.1);
+        foreground = Colors.red.shade700;
+        break;
+      default:
+        background = Colors.grey.withValues(alpha: 0.1);
+        foreground = Colors.grey.shade700;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(
+          color: foreground,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -1186,13 +1333,56 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
       );
     }
 
-    final order = clinicOrders.first;
+    final validSelectedOrder = clinicOrders.any(
+      (order) => order.id == selectedTrackingOrderId,
+    );
+
+    final currentOrderId = validSelectedOrder
+        ? selectedTrackingOrderId!
+        : clinicOrders.first.id;
+
+    final order = clinicOrders.firstWhere(
+      (item) => item.id == currentOrderId,
+    );
+
     final patient = findPatient(order.patientId);
     final doctor = findDoctor(order.doctorId);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _sectionCard(
+          title: 'Seleccionar orden',
+          icon: Icons.assignment_outlined,
+          child: DropdownButtonFormField<String>(
+            initialValue: currentOrderId,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            items: clinicOrders.map((item) {
+              return DropdownMenuItem<String>(
+                value: item.id,
+                child: Text(
+                  '${item.id} · ${item.type}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                selectedTrackingOrderId = value;
+              });
+            },
+          ),
+        ),
+        const SizedBox(height: 20),
         _sectionCard(
           title: 'Seguimiento de orden',
           icon: Icons.track_changes_outlined,
@@ -1259,6 +1449,15 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
                   color: AppColors.blue,
                 ),
               ),
+              const SizedBox(height: 12),
+              Text(
+                'Entrega estimada: ${formatDate(order.delivery)}',
+                style: TextStyle(
+                  color: Colors.grey.shade700,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
@@ -1296,7 +1495,9 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${item.from} → ${item.to}',
+                            item.from.isEmpty
+                                ? item.to
+                                : '${item.from} → ${item.to}',
                             style: const TextStyle(
                               color: AppColors.blue,
                               fontSize: 12,
@@ -1428,13 +1629,17 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
       }
     }
 
-    notifications.add(
-      _notificationCard(
-        Icons.link_outlined,
-        'Solicitud de vinculación',
-        'La Dra. Elena Páez tiene una solicitud pendiente.',
-      ),
-    );
+    for (final link in pendingLinks) {
+      final doctor = findDoctor(link.doctorId);
+
+      notifications.add(
+        _notificationCard(
+          Icons.link_outlined,
+          'Solicitud de vinculación pendiente',
+          '${doctor?.name ?? 'Un odontólogo'} tiene una solicitud pendiente.',
+        ),
+      );
+    }
 
     return _sectionCard(
       title: 'Notificaciones',
@@ -1784,5 +1989,3 @@ class _ClinicaDashboardScreenState extends State<ClinicaDashboardScreen> {
     );
   }
 }
-
-
