@@ -1,0 +1,9 @@
+*
+!.gitignore
+
+# Archivos temporales y privados de Laravel
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+/database/*.sqlite
