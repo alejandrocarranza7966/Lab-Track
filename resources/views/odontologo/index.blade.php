@@ -18,8 +18,6 @@
             background: #f5f7fb;
         }
 
-    
-
         .od-sidebar {
             width: 250px;
             min-width: 250px;
@@ -284,7 +282,190 @@
             }
         }
 
-        
+        /* Encabezado y botón para crear órdenes */
+        .od-heading-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .od-heading-actions .od-heading {
+            margin-bottom: 0;
+        }
+
+        .od-btn-create {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 20px;
+            background: #55c5b0;
+            color: #172b4d;
+            border: none;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(85, 197, 176, .20);
+            transition: all .2s ease;
+            cursor: pointer;
+        }
+
+        .od-btn-create:hover {
+            background: #42b39e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(85, 197, 176, .30);
+        }
+
+        .od-btn-create svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        @media(max-width: 600px) {
+            .od-heading-actions {
+                align-items: stretch;
+            }
+
+            .od-btn-create {
+                width: 100%;
+            }
+        }
+
+
+        .od-tracking-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .od-tracking-card {
+            background: white;
+            border: 1px solid #e9edf3;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.03);
+        }
+
+        .od-tracking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .od-tracking-code {
+            color: #172b4d;
+            font-size: 17px;
+            font-weight: 750;
+        }
+
+        .od-tracking-status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .od-tracking-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .od-tracking-info p {
+            margin: 0;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .od-tracking-info strong {
+            display: block;
+            color: #344054;
+            margin-top: 5px;
+        }
+
+        .od-timeline-title {
+            color: #172b4d;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .od-timeline {
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .od-timeline-item {
+            position: relative;
+            padding: 0 0 23px 18px;
+            border-left: 2px solid #dce5ed;
+        }
+
+        .od-timeline-item:last-child {
+            border-left-color: transparent;
+            padding-bottom: 0;
+        }
+
+        .od-timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #55c5b0;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #55c5b0;
+        }
+
+        .od-timeline-item h4 {
+            margin: 0 0 5px;
+            color: #172b4d;
+            font-size: 14px;
+        }
+
+        .od-timeline-item small {
+            color: #8793a5;
+            font-size: 12px;
+        }
+
+        .od-timeline-item p {
+            margin: 8px 0 0;
+            color: #536174;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .od-tracking-empty {
+            background: white;
+            border: 1px solid #e9edf3;
+            border-radius: 12px;
+            padding: 35px 20px;
+            text-align: center;
+            color: #8793a5;
+        }
+
+        @media(max-width: 600px) {
+            .od-tracking-info {
+                grid-template-columns: 1fr;
+            }
+
+            .od-tracking-card {
+                padding: 17px;
+            }
+        }
     </style>
 </head>
 
@@ -295,12 +476,12 @@
     <aside class="od-sidebar">
 
         <div class="od-brand">
-    <img
-        src="{{ asset('lab-track-logo.jpg') }}"
-        alt="LAB-TRACK"
-        class="od-logo"
-    >
-    </div>
+            <img
+                src="{{ asset('lab-track-logo.jpg') }}"
+                alt="LAB-TRACK"
+                class="od-logo"
+            >
+        </div>
 
         <div class="od-nav-title">Menú principal</div>
 
@@ -310,10 +491,8 @@
             <a href="#solicitudes" data-section="solicitudes">✉ Solicitudes</a>
             <a href="#ordenes" data-section="ordenes">▤ Mis órdenes</a>
             <a href="#seguimiento" data-section="seguimiento">◷ Seguimiento</a>
-            <a href="#notificaciones" data-section="notificaciones">♧ Notificaciones</a>
             <a href="#perfil" data-section="perfil">◎ Mi perfil</a>
         </nav>
-
 
         <form method="POST" action="{{ route('logout') }}" style="margin-top:25px; padding:0 12px;">
             @csrf
@@ -331,7 +510,6 @@
                 ↪ Cerrar sesión
             </button>
         </form>
-
 
     </aside>
 
@@ -363,7 +541,7 @@
 
         <div class="od-content">
 
-                    @if(session('success'))
+            @if(session('success'))
                 <div style="padding:12px;background:#dcfce7;color:#166534;border-radius:8px;margin-bottom:18px">
                     {{ session('success') }}
                 </div>
@@ -452,7 +630,7 @@
 
                 <div class="od-heading">
                     <h1>Mis solicitudes</h1>
-                    <p>Consulta el estado de tus solicitudes de vinculación.</p>
+                    <p>Consulta el estado de tus solicitudes de vinculación con las clínicas.</p>
                 </div>
 
                 <div class="od-panel">
@@ -504,55 +682,53 @@
                 <div class="od-panel">
                     <h2>Clínicas disponibles</h2>
 
-                   
-@forelse($clinicas as $clinica)
+                    @forelse($clinicas as $clinica)
 
-    @php
-        $solicitudActual = $solicitudes
-            ->where('id_clinica', $clinica->id_clinica)
-            ->sortByDesc('fecha_solicitud')
-            ->first();
+                        @php
+                            $solicitudActual = $solicitudes
+                                ->where('id_clinica', $clinica->id_clinica)
+                                ->sortByDesc('fecha_solicitud')
+                                ->first();
 
-        $puedeSolicitar = !$solicitudActual ||
-            in_array($solicitudActual->estado, ['rechazada', 'retirada']);
-    @endphp
+                            $puedeSolicitar = !$solicitudActual ||
+                                in_array($solicitudActual->estado, ['rechazada', 'retirada']);
+                        @endphp
 
-    <div style="padding:15px 0;border-bottom:1px solid #edf0f5">
+                        <div style="padding:15px 0;border-bottom:1px solid #edf0f5">
 
-        <strong>{{ $clinica->nombre }}</strong>
+                            <strong>{{ $clinica->nombre }}</strong>
 
-        @if($solicitudActual && $solicitudActual->estado === 'aprobada')
-            <span class="od-status aprobada">Vinculado</span>
+                            @if($solicitudActual && $solicitudActual->estado === 'aprobada')
+                                <span class="od-status aprobada">Vinculado</span>
 
-        @elseif($solicitudActual && $solicitudActual->estado === 'pendiente')
-            <span class="od-status pendiente">Solicitud pendiente</span>
+                            @elseif($solicitudActual && $solicitudActual->estado === 'pendiente')
+                                <span class="od-status pendiente">Solicitud pendiente</span>
 
-        @elseif($puedeSolicitar)
+                            @elseif($puedeSolicitar)
 
-            <form
-                method="POST"
-                action="{{ route('odontologo.solicitar-vinculacion', $clinica->id_clinica) }}"
-                style="margin-top:10px"
-            >
-                @csrf
+                                <form
+                                    method="POST"
+                                    action="{{ route('odontologo.solicitar-vinculacion', $clinica->id_clinica) }}"
+                                    style="margin-top:10px"
+                                >
+                                    @csrf
 
-                <button type="submit">
-                    Solicitar vinculación
-                </button>
-            </form>
+                                    <button type="submit">
+                                        Solicitar vinculación
+                                    </button>
+                                </form>
 
-        @endif
+                            @endif
 
-    </div>
+                        </div>
 
-@empty
+                    @empty
 
-    <div class="od-empty">
-        No hay clínicas disponibles actualmente.
-    </div>
+                        <div class="od-empty">
+                            No hay clínicas disponibles actualmente.
+                        </div>
 
-@endforelse
-
+                    @endforelse
 
                     <p style="font-size:12px;color:#8793a5">
                         Próximamente podrás enviar solicitudes de vinculación desde esta sección.
@@ -561,124 +737,268 @@
 
             </section>
 
-            
+            <section id="ordenes" class="od-section">
 
-                <section id="ordenes" class="od-section">
-
+                <div class="od-heading-actions">
                     <div class="od-heading">
                         <h1>Mis órdenes</h1>
                         <p>Consulta las órdenes de prótesis que tienes asignadas.</p>
                     </div>
 
-                    <div class="od-grid">
-                        <div class="od-card">
-                            <h3>Total de órdenes</h3>
-                            <div class="od-number">{{ $ordenes->count() }}</div>
-                        </div>
+                    <a href="{{ url('/odontologo/ordenes/crear') }}" class="od-btn-create">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 2v6h6"/>
+                            <path d="M12 18v-6"/>
+                            <path d="M9 15h6"/>
+                        </svg>
+                        Crear nueva orden
+                    </a>
+                </div>
 
-                        <div class="od-card">
-                            <h3>Órdenes pendientes</h3>
-                            <div class="od-number">
-                                {{ $ordenes->filter(fn($orden) => strtolower($orden->estado->nombre ?? '') === 'pendiente')->count() }}
-                            </div>
-                        </div>
+                <div class="od-grid">
+                    <div class="od-card">
+                        <h3>Total de órdenes</h3>
+                        <div class="od-number">{{ $ordenes->count() }}</div>
+                    </div>
 
-                        <div class="od-card">
-                            <h3>Órdenes finalizadas</h3>
-                            <div class="od-number">
-                                {{ $ordenes->filter(fn($orden) => strtolower($orden->estado->nombre ?? '') === 'finalizada')->count() }}
-                            </div>
+                    <div class="od-card">
+                        <h3>Órdenes pendientes</h3>
+                        <div class="od-number">
+                            {{ $ordenes->filter(fn($orden) => strtolower($orden->estado->nombre ?? '') === 'pendiente')->count() }}
                         </div>
                     </div>
 
-                    <div class="od-panel">
+                    <div class="od-card">
+                        <h3>Órdenes finalizadas</h3>
+                        <div class="od-number">
+                            {{ $ordenes->filter(fn($orden) => strtolower($orden->estado->nombre ?? '') === 'finalizada')->count() }}
+                        </div>
+                    </div>
+                </div>
 
-                        <h2>Listado de órdenes</h2>
+                <div class="od-panel">
 
-                        @if($ordenes->isNotEmpty())
+                    <h2>Listado de órdenes</h2>
 
-                            <table class="od-table">
+                    @if($ordenes->isNotEmpty())
 
-                                <thead>
+                        <table class="od-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Paciente</th>
+                                    <th>Clínica</th>
+                                    <th>Tipo de prótesis</th>
+                                    <th>Ingreso</th>
+                                    <th>Entrega estimada</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach($ordenes as $orden)
+
                                     <tr>
-                                        <th>Código</th>
-                                        <th>Paciente</th>
-                                        <th>Clínica</th>
-                                        <th>Tipo de prótesis</th>
-                                        <th>Ingreso</th>
-                                        <th>Entrega estimada</th>
-                                        <th>Estado</th>
+                                        <td>{{ $orden->codigo }}</td>
+
+                                        <td>
+                                            {{ $orden->paciente->usuario->nombre ?? '—' }}
+                                            {{ $orden->paciente->usuario->apellido ?? '' }}
+                                        </td>
+
+                                        <td>{{ $orden->clinica->nombre ?? '—' }}</td>
+
+                                        <td>{{ $orden->tipoProtesis->nombre ?? '—' }}</td>
+
+                                        <td>
+                                            {{ $orden->fecha_ingreso
+                                                ? $orden->fecha_ingreso->format('d/m/Y')
+                                                : '—' }}
+                                        </td>
+
+                                        <td>
+                                            {{ $orden->fecha_entrega_estimada
+                                                ? $orden->fecha_entrega_estimada->format('d/m/Y')
+                                                : '—' }}
+                                        </td>
+
+                                        <td>
+                                            <span class="od-status">
+                                                {{ $orden->estado->nombre ?? 'Sin estado' }}
+                                            </span>
+                                        </td>
                                     </tr>
-                                </thead>
 
-                                <tbody>
-                                    @foreach($ordenes as $orden)
+                                @endforeach
+                            </tbody>
 
-                                        <tr>
-                                            <td>{{ $orden->codigo }}</td>
+                        </table>
 
-                                            <td>
-                                                {{ $orden->paciente->usuario->nombre ?? '—' }}
-                                                {{ $orden->paciente->usuario->apellido ?? '' }}
-                                            </td>
+                    @else
 
-                                            <td>{{ $orden->clinica->nombre ?? '—' }}</td>
+                        <div class="od-empty">
+                            Actualmente no tienes órdenes asignadas.
+                        </div>
 
-                                            <td>{{ $orden->tipoProtesis->nombre ?? '—' }}</td>
+                    @endif
 
-                                            <td>
-                                                {{ $orden->fecha_ingreso
-                                                    ? $orden->fecha_ingreso->format('d/m/Y')
-                                                    : '—' }}
-                                            </td>
+                </div>
 
-                                            <td>
-                                                {{ $orden->fecha_entrega_estimada
-                                                    ? $orden->fecha_entrega_estimada->format('d/m/Y')
-                                                    : '—' }}
-                                            </td>
+            </section>  
+            <section id="seguimiento" class="od-section">
 
-                                            <td>
-                                                <span class="od-status">
-                                                    {{ $orden->estado->nombre ?? 'Sin estado' }}
-                                                </span>
-                                            </td>
-                                        </tr>
+                <div class="od-heading">
+                    <h1>Seguimiento de trabajos</h1>
+                    <p>
+                        Consulta el avance, los estados y las actualizaciones
+                        de tus órdenes.
+                    </p>
+                </div>
 
-                                    @endforeach
-                                </tbody>
+                @if($ordenes->isNotEmpty())
 
-                            </table>
+                    <div class="od-tracking-list">
 
-                        @else
+                        @foreach($ordenes as $orden)
 
-                            <div class="od-empty">
-                                Actualmente no tienes órdenes asignadas.
+                            <div class="od-tracking-card">
+
+                                <div class="od-tracking-header">
+
+                                    <div class="od-tracking-code">
+                                        Orden {{ $orden->codigo }}
+                                    </div>
+
+                                    <span class="od-tracking-status">
+                                        {{ $orden->estado->nombre ?? 'Sin estado' }}
+                                    </span>
+
+                                </div>
+
+                                <div class="od-tracking-info">
+
+                                    <p>
+                                        Paciente:
+                                        <strong>
+                                            {{ $orden->paciente->usuario->nombre ?? 'No disponible' }}
+                                            {{ $orden->paciente->usuario->apellido ?? '' }}
+                                        </strong>
+                                    </p>
+
+                                    <p>
+                                        Clínica:
+                                        <strong>
+                                            {{ $orden->clinica->nombre ?? 'No disponible' }}
+                                        </strong>
+                                    </p>
+
+                                    <p>
+                                        Tipo de prótesis:
+                                        <strong>
+                                            {{ $orden->tipoProtesis->nombre ?? 'No especificado' }}
+                                        </strong>
+                                    </p>
+
+                                    <p>
+                                        Fecha de ingreso:
+                                        <strong>
+                                            {{ $orden->fecha_ingreso
+                                                ? $orden->fecha_ingreso->format('d/m/Y')
+                                                : '—' }}
+                                        </strong>
+                                    </p>
+
+                                    <p>
+                                        Entrega estimada:
+                                        <strong>
+                                            {{ $orden->fecha_entrega_estimada
+                                                ? $orden->fecha_entrega_estimada->format('d/m/Y')
+                                                : '—' }}
+                                        </strong>
+                                    </p>
+
+                                    <p>
+                                        Laboratorio:
+                                        <strong>
+                                            {{ $orden->laboratorio->nombre ?? 'No especificado' }}
+                                        </strong>
+                                    </p>
+
+                                </div>
+
+                                <h3 class="od-timeline-title">
+                                    Historial de actualizaciones
+                                </h3>
+
+                                @if($orden->historiales->isNotEmpty())
+
+                                    <div class="od-timeline">
+
+                                        @foreach($orden->historiales->sortBy('fecha_cambio') as $registro)
+
+                                            <div class="od-timeline-item">
+
+                                                <h4>
+                                                    {{ $registro->estado->nombre ?? 'Actualización de orden' }}
+                                                </h4>
+
+                                                <small>
+                                                    {{ $registro->fecha_cambio
+                                                        ? \Carbon\Carbon::parse($registro->fecha_cambio)->format('d/m/Y - h:i A')
+                                                        : 'Fecha no disponible' }}
+                                                </small>
+
+                                                @if($registro->usuario)
+                                                    <p>
+                                                        Actualizado por:
+                                                        {{ $registro->usuario->nombre ?? 'Usuario' }}
+                                                        {{ $registro->usuario->apellido ?? '' }}
+                                                    </p>
+                                                @endif
+
+                                                @if($registro->observacion)
+                                                    <p>
+                                                        {{ $registro->observacion }}
+                                                    </p>
+                                                @endif
+
+                                            </div>
+
+                                        @endforeach
+
+                                    </div>
+
+                                @else
+
+                                    <div class="od-empty">
+                                        Esta orden todavía no tiene actualizaciones registradas.
+                                    </div>
+
+                                @endif
+
                             </div>
 
-                        @endif
+                        @endforeach
 
                     </div>
 
-                </section>
+                @else
 
+                    <div class="od-tracking-empty">
+                        <h3>No tienes trabajos para consultar</h3>
+                        <p>
+                            Cuando registres una orden, aquí podrás consultar
+                            su avance y las actualizaciones de la clínica.
+                        </p>
+                    </div>
 
+                @endif
 
-                    <section id="seguimiento" class="od-section">
-
-                        <div class="od-heading">
-                            <h1>Seguimiento de trabajos</h1>
-                            <p>Consulta el avance y el historial de tus órdenes.</p>
-                        </div>
-
-                        <div class="od-panel">
-                            <div class="od-empty">
-                                Aquí mostraremos las etapas, observaciones y actualizaciones
-                                de cada trabajo.
-                            </div>
-                        </div>
-
-                    </section>
+            </section>
 
 
             <section id="notificaciones" class="od-section">

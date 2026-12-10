@@ -540,15 +540,19 @@
                 Odontólogos
             </a>
 
-            <div class="clinic-nav-item muted">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="{{ route('admin.clinica.pacientes') }}"
+                class="clinic-nav-item"
+                style="text-decoration: none;">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
                     <circle cx="9" cy="8" r="4"/>
                     <path d="M3 21v-2a6 6 0 0 1 12 0v2"/>
                     <path d="M19 8v6M16 11h6"/>
                 </svg>
-                Pacientes
-            </div>
 
+                Pacientes
+            </a>
            <a href="{{ route('admin.clinica.ordenes') }}"
                 class="clinic-nav-item"
                 style="text-decoration:none;">

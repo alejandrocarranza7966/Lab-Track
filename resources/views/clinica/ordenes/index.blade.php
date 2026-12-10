@@ -34,10 +34,6 @@
         }
 
         .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
             margin-bottom: 25px;
         }
 
@@ -48,16 +44,6 @@
 
         .subtitle {
             color: #718096;
-        }
-
-        .btn {
-            background: #246b80;
-            color: white;
-            padding: 12px 18px;
-            text-decoration: none;
-            border-radius: 7px;
-            font-weight: bold;
-            white-space: nowrap;
         }
 
         .panel {
@@ -115,11 +101,6 @@
         }
 
         @media(max-width: 650px) {
-            .header {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
             .panel {
                 padding: 15px;
             }
@@ -135,16 +116,10 @@
     </a>
 
     <div class="header">
-        <div>
-            <h1>Órdenes de trabajo</h1>
-            <p class="subtitle">
-                Gestión y seguimiento de las órdenes de {{ $clinica->nombre }}.
-            </p>
-        </div>
-
-        <a href="{{ route('admin.clinica.ordenes.crear') }}" class="btn">
-            + Nueva orden
-        </a>
+        <h1>Órdenes de trabajo</h1>
+        <p class="subtitle">
+            Gestión y seguimiento de las órdenes de {{ $clinica->nombre }}.
+        </p>
     </div>
 
     <div class="panel">
@@ -160,7 +135,7 @@
 
             <div class="empty">
                 <h3>No hay órdenes registradas</h3>
-                <p>Cuando registres una orden, aparecerá aquí.</p>
+                <p>Cuando un odontólogo registre una orden para esta clínica, aparecerá aquí.</p>
             </div>
 
         @else
@@ -225,7 +200,9 @@
 </div>
 
 <script>
-    document.getElementById('buscador').addEventListener('input', function () {
+    const buscador = document.getElementById('buscador');
+
+    buscador.addEventListener('input', function () {
         const filtro = this.value.toLowerCase();
 
         document.querySelectorAll('#tablaOrdenes tbody tr').forEach(function (fila) {

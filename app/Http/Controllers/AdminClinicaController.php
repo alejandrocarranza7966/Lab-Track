@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\SolicitudOdontologo;
-use App\Models\Paciente;
-use App\Models\TipoProtesis;
-use App\Models\Laboratorio;
 use App\Models\Orden;
 use App\Models\EstadoOrden;
+use App\Models\Paciente;
 
 class AdminClinicaController extends Controller
 {
@@ -116,33 +114,6 @@ class AdminClinicaController extends Controller
             ->with('success', 'Vínculo con el odontólogo retirado correctamente.');
     }
 
-public function crearOrden()
-{
-    $clinica = $this->obtenerClinicaAdministrada();
-
-    $pacientes = \App\Models\Paciente::with('usuario')
-        ->orderBy('id_paciente', 'desc')
-        ->get();
-
-    $odontologos = $clinica->odontologos()
-        ->with('usuario')
-        ->get();
-
-    $laboratorios = $clinica->laboratorios()
-        ->orderBy('nombre')
-        ->get();
-
-    $tiposProtesis = \App\Models\TipoProtesis::orderBy('nombre')
-        ->get();
-
-    return view('clinica.ordenes.crear', compact(
-        'clinica',
-        'pacientes',
-        'odontologos',
-        'laboratorios',
-        'tiposProtesis'
-    ));
-}
 
     private function obtenerClinicaAdministrada()
     {
@@ -160,157 +131,114 @@ public function crearOrden()
         return $clinica;
     }
 
-    public function guardarOrden(Request $request)
-{
-    $clinica = $this->obtenerClinicaAdministrada();
 
-    $datos = $request->validate([
-        'id_paciente' => 'required|integer',
-        'id_odontologo' => 'required|integer',
-        'id_protesis' => 'required|exists:tipo_protesis,id_protesis',
-        'id_laboratorio' => 'required|integer',
-        'fecha_entrega_estimada' => 'required|date|after_or_equal:today',
-        'especificaciones' => 'nullable|string|max:5000',
-    ]);
 
-    abort_unless(
-        \App\Models\Paciente::where('id_paciente', $datos['id_paciente'])
-        ->exists(),
-        403
-    );
+    public function ordenes()
+    {
+        $clinica = $this->obtenerClinicaAdministrada();
 
-    abort_unless(
-        $clinica->odontologos()
-            ->where('odontologo.id_odontologo', $datos['id_odontologo'])
-            ->exists(),
-        403
-    );
-
-    abort_unless(
-        $clinica->laboratorios()
-            ->where('laboratorio.id_laboratorio', $datos['id_laboratorio'])
-            ->exists(),
-        403
-    );
-
-    $estadoPendiente = EstadoOrden::whereRaw(
-        'LOWER(nombre) = ?',
-        ['pendiente']
-    )->firstOrFail();
-
-    do {
-        $codigo = 'ORD-' . now()->format('YmdHis') . '-' . random_int(100, 999);
-    } while (Orden::where('codigo', $codigo)->exists());
-
-    Orden::create([
-        'codigo' => $codigo,
-        'especificaciones' => $datos['especificaciones'] ?? null,
-        'fecha_ingreso' => now(),
-        'fecha_entrega_estimada' => $datos['fecha_entrega_estimada'],
-        'id_paciente' => $datos['id_paciente'],
-        'id_odontologo' => $datos['id_odontologo'],
-        'id_protesis' => $datos['id_protesis'],
-        'id_laboratorio' => $datos['id_laboratorio'],
-        'id_estado' => $estadoPendiente->id_estado,
-        'id_clinica' => $clinica->id_clinica,
-    ]);
-    \App\Models\Historial::create([
-    'id_orden' => $orden->id_orden,
-    'id_estado' => $estadoPendiente->id_estado,
-    'id_usuario' => auth()->id(),
-    'fecha_cambio' => now(),
-    'observacion' => 'Orden creada',
-]);
-
-    return redirect()
-        ->route('admin.clinica')
-        ->with('success', '¡La orden fue registrada correctamente!');
-}
-
-public function ordenes()
-{
-    $clinica = $this->obtenerClinicaAdministrada();
-
-    $ordenes = \App\Models\Orden::with([
-        'paciente.usuario',
-        'odontologo.usuario',
-        'tipoProtesis',
-        'laboratorio',
-        'estado'
-    ])
-    ->where('id_clinica', $clinica->id_clinica)
-    ->orderBy('id_orden', 'desc')
-    ->get();
-
-    return view('clinica.ordenes.index', compact(
-        'clinica',
-        'ordenes'
-    ));
-}
-
-public function detalleOrden($id)
-{
-    $clinica = $this->obtenerClinicaAdministrada();
-
-    $orden = \App\Models\Orden::with([
-        'paciente.usuario',
-        'odontologo.usuario',
-        'tipoProtesis',
-        'laboratorio',
-        'estado',
-        'historiales.estado',
-        'historiales.usuario'
-    ])
-    ->where('id_clinica', $clinica->id_clinica)
-    ->where('id_orden', $id)
-    ->firstOrFail();
-
-    $historial = $orden->historiales()
-        ->with(['estado', 'usuario'])
-        ->orderBy('fecha_cambio', 'desc')
+        $ordenes = \App\Models\Orden::with([
+            'paciente.usuario',
+            'odontologo.usuario',
+            'tipoProtesis',
+            'laboratorio',
+            'estado'
+        ])
+        ->where('id_clinica', $clinica->id_clinica)
+        ->orderBy('id_orden', 'desc')
         ->get();
 
-    $estados = \App\Models\EstadoOrden::orderBy('id_estado')->get();
+        return view('clinica.ordenes.index', compact(
+            'clinica',
+            'ordenes'
+        ));
+    }
 
-    return view('clinica.ordenes.detalle', compact(
-        'clinica',
-        'orden',
-        'historial',
-        'estados',
-    ));
-}
-public function actualizarEstado(Request $request, $id)
-{
-    $clinica = $this->obtenerClinicaAdministrada();
+    public function detalleOrden($id)
+    {
+        $clinica = $this->obtenerClinicaAdministrada();
 
-    $datos = $request->validate([
-        'id_estado' => 'required|exists:estado_orden,id_estado',
-        'observacion' => 'nullable|string|max:1000',
-    ]);
-
-    $orden = \App\Models\Orden::where('id_clinica', $clinica->id_clinica)
+        $orden = \App\Models\Orden::with([
+            'paciente.usuario',
+            'odontologo.usuario',
+            'tipoProtesis',
+            'laboratorio',
+            'estado',
+            'historiales.estado',
+            'historiales.usuario'
+        ])
+        ->where('id_clinica', $clinica->id_clinica)
         ->where('id_orden', $id)
         ->firstOrFail();
 
-    if ($orden->id_estado == $datos['id_estado']) {
-        return back()->with('success', 'La orden ya tiene ese estado.');
+        $historial = $orden->historiales()
+            ->with(['estado', 'usuario'])
+            ->orderBy('fecha_cambio', 'desc')
+            ->get();
+
+        $estados = \App\Models\EstadoOrden::orderBy('id_estado')->get();
+
+        return view('clinica.ordenes.detalle', compact(
+            'clinica',
+            'orden',
+            'historial',
+            'estados',
+        ));
+    }
+    public function actualizarEstado(Request $request, $id)
+    {
+        $clinica = $this->obtenerClinicaAdministrada();
+
+        $datos = $request->validate([
+            'id_estado' => 'required|exists:estado_orden,id_estado',
+            'observacion' => 'nullable|string|max:1000',
+        ]);
+
+        $orden = \App\Models\Orden::where('id_clinica', $clinica->id_clinica)
+            ->where('id_orden', $id)
+            ->firstOrFail();
+
+        if ($orden->id_estado == $datos['id_estado']) {
+            return back()->with('success', 'La orden ya tiene ese estado.');
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($orden, $datos) {
+
+            $orden->update([
+                'id_estado' => $datos['id_estado'],
+            ]);
+
+            \App\Models\Historial::create([
+                'id_orden' => $orden->id_orden,
+                'id_estado' => $datos['id_estado'],
+                'id_usuario' => auth()->id(),
+                'fecha_cambio' => now(),
+                'observacion' => $datos['observacion'] ?? null,
+            ]);
+        });
+
+        return back()->with('success', 'Estado actualizado correctamente.');
     }
 
-    \Illuminate\Support\Facades\DB::transaction(function () use ($orden, $datos) {
+    public function pacientes()
+    {
+    $clinica = $this->obtenerClinicaAdministrada();
 
-        $orden->update([
-            'id_estado' => $datos['id_estado'],
-        ]);
+    $pacientes = Paciente::with('usuario')
+        ->whereHas('ordenes', function ($query) use ($clinica) {
+            $query->where('id_clinica', $clinica->id_clinica);
+        })
+        ->withCount([
+            'ordenes as ordenes_clinica_count' => function ($query) use ($clinica) {
+                $query->where('id_clinica', $clinica->id_clinica);
+            }
+        ])
+        ->orderByDesc('id_paciente')
+        ->get();
 
-        \App\Models\Historial::create([
-            'id_orden' => $orden->id_orden,
-            'id_estado' => $datos['id_estado'],
-            'id_usuario' => auth()->id(),
-            'fecha_cambio' => now(),
-            'observacion' => $datos['observacion'] ?? null,
-        ]);
-    });
-
-    return back()->with('success', 'Estado actualizado correctamente.');
+    return view('clinica.pacientes.index', compact(
+        'clinica',
+        'pacientes'
+    ));
 }
 }

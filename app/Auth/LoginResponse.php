@@ -26,7 +26,7 @@ public function toResponse($request)
         'administrador_general' => '/admin-general',
         'administrador_clinica' => '/admin-clinica',
         'odontologo' => '/odontologo',
-        'paciente' => '/paciente.index',
+        'paciente' => '/paciente',
         default => '/',
     };
 

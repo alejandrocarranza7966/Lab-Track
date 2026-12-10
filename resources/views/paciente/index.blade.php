@@ -1,4 +1,4 @@
-
+```blade
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -22,10 +22,6 @@
             --text: #263445;
             --muted: #8291a1;
             --border: #e8eef3;
-        }
-
-        html {
-            scroll-behavior: smooth;
         }
 
         body {
@@ -225,6 +221,20 @@
             margin-bottom: 18px;
         }
 
+        /* NAVEGACIÓN ENTRE SECCIONES */
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active-section {
+            display: block;
+        }
+
+        #inicio.active-section {
+            display: flex;
+        }
+
         /* ESTADÍSTICAS */
 
         .stats {
@@ -421,6 +431,109 @@
             line-height: 1.5;
         }
 
+        /* SEGUIMIENTO DE ÓRDENES */
+
+        .order-tracking {
+            margin-top: 20px;
+            border-top: 1px solid #e8edf2;
+            padding-top: 15px;
+        }
+
+        .order-tracking details summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            list-style: none;
+            color: #245b80;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .order-tracking details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .order-tracking details summary::after {
+            content: "＋";
+            font-size: 18px;
+            color: #245b80;
+        }
+
+        .order-tracking details[open] summary::after {
+            content: "−";
+        }
+
+        .tracking-count {
+            margin-left: auto;
+            color: #718096;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tracking-content {
+            margin-top: 20px;
+            padding-left: 8px;
+        }
+
+        .tracking-item {
+            position: relative;
+            display: flex;
+            gap: 14px;
+            padding-bottom: 22px;
+        }
+
+        .tracking-item:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 13px;
+            bottom: 0;
+            width: 2px;
+            background: #dce6ee;
+        }
+
+        .tracking-marker {
+            width: 12px;
+            height: 12px;
+            min-width: 12px;
+            margin-top: 3px;
+            border-radius: 50%;
+            background: #3182ce;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tracking-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .tracking-details strong {
+            color: #263849;
+            font-size: 14px;
+        }
+
+        .tracking-date {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .tracking-details p {
+            margin: 3px 0 0;
+            color: #536273;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .tracking-empty {
+            color: #718096;
+            font-size: 13px;
+            padding: 10px 0;
+        }
+
         /* PERFIL */
 
         .panel {
@@ -565,6 +678,7 @@
 @php
     $nombre = $paciente->usuario->nombre ?? '';
     $apellido = $paciente->usuario->apellido ?? '';
+
     $iniciales = mb_strtoupper(
         mb_substr($nombre, 0, 1) . mb_substr($apellido, 0, 1)
     );
@@ -585,6 +699,8 @@
 
 <div class="layout">
 
+    <!-- MENÚ LATERAL -->
+
     <aside class="sidebar">
 
         <img src="{{ asset('lab-track-logo.jpg') }}" alt="LAB-TRACK" class="logo">
@@ -592,14 +708,19 @@
         <p class="menu-label">Menú principal</p>
 
         <nav>
-            <a href="#inicio" class="active">
-                <span class="nav-icon">⌂</span> Inicio
+            <a href="#inicio" class="active" data-section="inicio">
+                <span class="nav-icon">⌂</span>
+                Inicio
             </a>
-            <a href="#ordenes">
-                <span class="nav-icon">▤</span> Mis órdenes
+
+            <a href="#ordenes" data-section="ordenes">
+                <span class="nav-icon">▤</span>
+                Mis órdenes
             </a>
-            <a href="#perfil">
-                <span class="nav-icon">♙</span> Mi perfil
+
+            <a href="#perfil" data-section="perfil">
+                <span class="nav-icon">♙</span>
+                Mi perfil
             </a>
         </nav>
 
@@ -607,7 +728,10 @@
 
             <div class="help-card">
                 <strong>Tu seguimiento dental</strong>
-                <p>Consulta aquí el estado y la información de tus órdenes de prótesis dentales.</p>
+                <p>
+                    Consulta aquí el estado y la información
+                    de tus órdenes de prótesis dentales.
+                </p>
             </div>
 
             <div class="logout">
@@ -621,62 +745,94 @@
 
     </aside>
 
+    <!-- CONTENIDO PRINCIPAL -->
+
     <main class="main">
 
-        <header class="topbar" id="inicio">
+        <!-- INICIO: SALUDO -->
+
+        <header class="topbar content-section active-section" id="inicio">
 
             <div>
                 <p class="eyebrow">Portal del paciente</p>
+
                 <h1>¡Hola, {{ $nombre }}!</h1>
+
                 <p class="welcome">
-                    Aquí puedes consultar tus órdenes dentales y revisar su estado.
+                    Aquí puedes consultar tus órdenes dentales
+                    y revisar su estado.
                 </p>
             </div>
 
             <div class="profile-badge">
-                <div class="avatar">{{ $iniciales }}</div>
+
+                <div class="avatar">
+                    {{ $iniciales }}
+                </div>
+
                 <div>
                     <strong>{{ $nombre }} {{ $apellido }}</strong>
                     <small>Paciente LAB-TRACK</small>
                 </div>
+
             </div>
 
         </header>
 
-        <h2 class="section-title">Resumen de mis órdenes</h2>
+        <!-- INICIO: RESUMEN -->
 
-        <section class="stats">
+        <section id="resumen" class="content-section active-section">
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span>Total de órdenes</span>
-                    <div class="stat-icon icon-blue">▤</div>
+            <h2 class="section-title">Resumen de mis órdenes</h2>
+
+            <section class="stats">
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span>Total de órdenes</span>
+                        <div class="stat-icon icon-blue">▤</div>
+                    </div>
+
+                    <strong>{{ $totalOrdenes }}</strong>
+
                 </div>
-                <strong>{{ $totalOrdenes }}</strong>
-            </div>
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span>Órdenes pendientes</span>
-                    <div class="stat-icon icon-orange">◷</div>
-                </div>
-                <strong>{{ $ordenesPendientes }}</strong>
-            </div>
+                <div class="stat-card">
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span>Órdenes finalizadas</span>
-                    <div class="stat-icon icon-green">✓</div>
+                    <div class="stat-top">
+                        <span>Órdenes pendientes</span>
+                        <div class="stat-icon icon-orange">◷</div>
+                    </div>
+
+                    <strong>{{ $ordenesPendientes }}</strong>
+
                 </div>
-                <strong>{{ $ordenesFinalizadas }}</strong>
-            </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span>Órdenes finalizadas</span>
+                        <div class="stat-icon icon-green">✓</div>
+                    </div>
+
+                    <strong>{{ $ordenesFinalizadas }}</strong>
+
+                </div>
+
+            </section>
 
         </section>
 
-        <section id="ordenes">
+        <!-- MIS ÓRDENES -->
+
+        <section id="ordenes" class="content-section">
 
             <h2 class="section-title">Mis órdenes</h2>
-            <p class="section-subtitle">Consulta la información de tus trabajos dentales.</p>
+
+            <p class="section-subtitle">
+                Consulta la información de tus trabajos dentales.
+            </p>
 
             <div class="orders-grid">
 
@@ -688,7 +844,7 @@
 
                         if (in_array($estado, ['entregada', 'finalizada', 'completada'])) {
                             $claseEstado .= ' status-finalizada';
-                        } elseif (in_array($estado, ['pendiente'])) {
+                        } elseif ($estado === 'pendiente') {
                             $claseEstado .= ' status-pendiente';
                         } elseif (in_array($estado, ['en proceso', 'en_proceso', 'proceso'])) {
                             $claseEstado .= ' status-proceso';
@@ -698,6 +854,7 @@
                     <article class="order-card">
 
                         <div class="order-header">
+
                             <div>
                                 <span class="order-label">Código de orden</span>
                                 <span class="order-code">{{ $orden->codigo }}</span>
@@ -706,13 +863,16 @@
                             <span class="{{ $claseEstado }}">
                                 {{ $orden->estado->nombre ?? 'Sin estado' }}
                             </span>
+
                         </div>
 
                         <div class="order-info">
 
                             <div class="info-item">
                                 <span>Clínica</span>
-                                <strong>{{ $orden->clinica->nombre ?? 'No disponible' }}</strong>
+                                <strong>
+                                    {{ $orden->clinica->nombre ?? 'No disponible' }}
+                                </strong>
                             </div>
 
                             <div class="info-item">
@@ -725,12 +885,16 @@
 
                             <div class="info-item">
                                 <span>Tipo de prótesis</span>
-                                <strong>{{ $orden->tipoProtesis->nombre ?? 'No disponible' }}</strong>
+                                <strong>
+                                    {{ $orden->tipoProtesis->nombre ?? 'No disponible' }}
+                                </strong>
                             </div>
 
                             <div class="info-item">
                                 <span>Laboratorio</span>
-                                <strong>{{ $orden->laboratorio->nombre ?? 'No asignado' }}</strong>
+                                <strong>
+                                    {{ $orden->laboratorio->nombre ?? 'No asignado' }}
+                                </strong>
                             </div>
 
                             <div class="info-item">
@@ -754,23 +918,88 @@
                         </div>
 
                         @if($orden->especificaciones)
+
                             <div class="specifications">
                                 <span>Especificaciones</span>
                                 <p>{{ $orden->especificaciones }}</p>
                             </div>
+
                         @endif
+
+                        <!-- SEGUIMIENTO INDIVIDUAL DE ESTA ORDEN -->
+
+                        <div class="order-tracking">
+
+                            <details>
+
+                                <summary>
+
+                                    <span>Ver seguimiento de esta orden</span>
+
+                                    <span class="tracking-count">
+                                        {{ $orden->historiales->count() }}
+                                        {{ $orden->historiales->count() === 1 ? 'registro' : 'registros' }}
+                                    </span>
+
+                                </summary>
+
+                                <div class="tracking-content">
+
+                                    @forelse($orden->historiales as $evento)
+
+                                        <div class="tracking-item">
+
+                                            <div class="tracking-marker"></div>
+
+                                            <div class="tracking-details">
+
+                                                <strong>
+                                                    {{ $evento->estado->nombre ?? 'Actualización de orden' }}
+                                                </strong>
+
+                                                <span class="tracking-date">
+                                                    {{ $evento->fecha_cambio
+                                                        ? \Carbon\Carbon::parse($evento->fecha_cambio)->format('d/m/Y - h:i A')
+                                                        : 'Fecha no disponible' }}
+                                                </span>
+
+                                                @if($evento->observacion)
+                                                    <p>{{ $evento->observacion }}</p>
+                                                @endif
+
+                                            </div>
+
+                                        </div>
+
+                                    @empty
+
+                                        <p class="tracking-empty">
+                                            Esta orden todavía no tiene registros de seguimiento.
+                                        </p>
+
+                                    @endforelse
+
+                                </div>
+
+                            </details>
+
+                        </div>
 
                     </article>
 
                 @empty
 
                     <div class="empty">
+
                         <div class="empty-icon">▤</div>
+
                         <h3>Aún no tienes órdenes disponibles</h3>
+
                         <p>
                             Cuando una clínica habilite una orden para ti,
                             aparecerá aquí toda su información.
                         </p>
+
                     </div>
 
                 @endforelse
@@ -779,45 +1008,66 @@
 
         </section>
 
-        <section id="perfil">
+        <!-- MI PERFIL -->
+
+        <section id="perfil" class="content-section">
 
             <h2 class="section-title">Mi perfil</h2>
-            <p class="section-subtitle">Información de tu cuenta de paciente.</p>
+
+            <p class="section-subtitle">
+                Información de tu cuenta de paciente.
+            </p>
 
             <div class="panel profile-grid">
 
                 <div>
+
                     <div class="profile-field">
                         <span>Nombre</span>
-                        <strong>{{ $paciente->usuario->nombre }}</strong>
+                        <strong>
+                            {{ $paciente->usuario->nombre ?? 'No disponible' }}
+                        </strong>
                     </div>
 
                     <div class="profile-field">
                         <span>Apellido</span>
-                        <strong>{{ $paciente->usuario->apellido }}</strong>
+                        <strong>
+                            {{ $paciente->usuario->apellido ?? 'No disponible' }}
+                        </strong>
                     </div>
 
                     <div class="profile-field">
                         <span>Documento</span>
-                        <strong>{{ $paciente->documento }}</strong>
+                        <strong>
+                            {{ $paciente->documento ?? 'No disponible' }}
+                        </strong>
                     </div>
+
                 </div>
 
                 <div>
+
                     <div class="profile-field">
                         <span>Correo electrónico</span>
-                        <strong>{{ $paciente->usuario->correo }}</strong>
+                        <strong>
+                            {{ $paciente->usuario->correo ?? 'No disponible' }}
+                        </strong>
                     </div>
 
                     <div class="profile-field">
                         <span>Teléfono</span>
-                        <strong>{{ $paciente->usuario->telefono ?? 'No registrado' }}</strong>
+                        <strong>
+                            {{ $paciente->usuario->telefono ?? 'No registrado' }}
+                        </strong>
                     </div>
 
                     <div class="profile-field">
                         <span>Identificación de paciente</span>
-                        <strong>{{ $paciente->id_paciente }}</strong>
+                        <strong>
+                            {{ $paciente->id_paciente }}
+                        </strong>
                     </div>
+
                 </div>
 
             </div>
@@ -831,6 +1081,75 @@
     </main>
 
 </div>
+
+<!-- NAVEGACIÓN ENTRE SECCIONES -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const enlaces = document.querySelectorAll('.sidebar nav a');
+
+    const secciones = document.querySelectorAll('.content-section');
+
+    const encabezado = document.getElementById('inicio');
+
+    const resumen = document.getElementById('resumen');
+
+    function mostrarSeccion(nombre) {
+
+        // Ocultar todas las secciones
+        secciones.forEach(function (seccion) {
+            seccion.classList.remove('active-section');
+        });
+
+        // Mostrar la sección seleccionada
+        if (nombre === 'inicio') {
+
+            encabezado.classList.add('active-section');
+            resumen.classList.add('active-section');
+
+        } else {
+
+            const seleccionada = document.getElementById(nombre);
+
+            if (seleccionada) {
+                seleccionada.classList.add('active-section');
+            }
+
+        }
+
+        // Actualizar el botón activo del menú
+        enlaces.forEach(function (enlace) {
+
+            enlace.classList.toggle(
+                'active',
+                enlace.dataset.section === nombre
+            );
+
+        });
+
+    }
+
+    // Escuchar los clics del menú
+    enlaces.forEach(function (enlace) {
+
+        enlace.addEventListener('click', function (evento) {
+
+            evento.preventDefault();
+
+            const nombreSeccion = this.dataset.section;
+
+            mostrarSeccion(nombreSeccion);
+
+        });
+
+    });
+
+    // Mostrar Inicio al cargar el portal
+    mostrarSeccion('inicio');
+
+});
+</script>
 
 </body>
 </html>
